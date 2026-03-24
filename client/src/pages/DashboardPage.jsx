@@ -50,7 +50,16 @@ export const DashboardPage = () => {
         <button onClick={() => navigate("/profile/edit")} style={{ marginLeft: "10px" }}>
           Edit Profile
         </button>
+
+        <button onClick={() => navigate("/medical/upload")} style={{ marginLeft: "10px", background: "#0ea5e9", color: "#fff" }}>
+          Upload Medical PDF
+        </button>
+
+        <button onClick={() => navigate("/medical/dashboard")} style={{ marginLeft: "10px", background: "#6366f1", color: "#fff" }}>
+          My Medical Records
+        </button>
       </div>
+
 
       {profile && (
         <div className="profile">

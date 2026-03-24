@@ -4,6 +4,10 @@ import { RegisterPage } from "./pages/RegisterPage.jsx";
 import { DashboardPage } from "./pages/DashboardPage.jsx";
 import { ProfileSetup } from "./pages/ProfileSetup.jsx";
 import { ProfileEdit } from "./pages/ProfileEdit.jsx";
+import { UploadMedical } from "./pages/UploadMedical.jsx";
+import { MedicalDashboard } from "./pages/MedicalDashboard.jsx";
+import { QRDisplay } from "./pages/QRDisplay.jsx";
+import { EmergencyView } from "./pages/EmergencyView.jsx";
 import { PrivateRoute } from "./components/PrivateRoute.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 
@@ -15,12 +19,15 @@ export default function App() {
       <header className="navbar">
         <div className="navbar-left">
           <Link to="/" className="brand">
-            Auth App
+            LiveQR
           </Link>
         </div>
         <nav className="navbar-right">
           {isAuthenticated ? (
             <>
+              <Link to="/medical/dashboard" className="nav-link">
+                Medical
+              </Link>
               <span className="welcome">Hi, {user?.name}</span>
               <button className="btn-secondary" onClick={logout}>
                 Logout
@@ -49,6 +56,8 @@ export default function App() {
           />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          {/* Existing protected routes */}
           <Route
             path="/dashboard"
             element={
@@ -73,10 +82,48 @@ export default function App() {
               </PrivateRoute>
             }
           />
+
+          {/* New Medical routes — protected */}
+          <Route
+            path="/medical/upload"
+            element={
+              <PrivateRoute>
+                <UploadMedical />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/medical/dashboard"
+            element={
+              <PrivateRoute>
+                <MedicalDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/medical/qr"
+            element={
+              <PrivateRoute>
+                <QRDisplay />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/medical/qr/:recordId"
+            element={
+              <PrivateRoute>
+                <QRDisplay />
+              </PrivateRoute>
+            }
+          />
+
+          {/* Public emergency view — accessible via QR scan (no auth required) */}
+          <Route path="/medical-profile/:userId" element={<EmergencyView />} />
+          <Route path="/record/:recordId" element={<EmergencyView />} />
+
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
     </div>
   );
 }
-

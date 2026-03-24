@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
@@ -30,11 +31,17 @@ router.post("/register", async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
+    const appUrl = process.env.PUBLIC_APP_URL || "http://localhost:5173";
     const user = await User.create({
       name,
       email,
-      password: hashedPassword
+      password: hashedPassword,
+      qrCodeUrl: `${appUrl}/medical-profile/${new mongoose.Types.ObjectId()}`
     });
+
+    // Ensure QR links to actual user ID after save (create may have different _id);
+    user.qrCodeUrl = `${appUrl}/medical-profile/${user._id}`;
+    await user.save();
 
     const token = createToken(user);
 

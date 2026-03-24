@@ -1,6 +1,7 @@
 import express from "express";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { PatientProfile } from "../models/PatientProfile.js";
+import User from "../models/User.js";
 
 const router = express.Router();
 
@@ -35,7 +36,14 @@ router.put("/", authMiddleware, async (req, res) => {
       }
     );
 
-    return res.json({ profile: profile.toJSON() });
+    const appUrl = process.env.PUBLIC_APP_URL || "http://localhost:5173";
+    const user = await User.findById(req.user.id);
+    if (user && !user.qrCodeUrl) {
+      user.qrCodeUrl = `${appUrl}/medical-profile/${user._id}`;
+      await user.save();
+    }
+
+    return res.json({ profile: profile.toJSON(), qrCodeUrl: user?.qrCodeUrl || null });
   } catch (err) {
     console.error(err);
     if (err?.name === "ValidationError") {
